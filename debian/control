@@ -33,7 +33,8 @@ Recommends: abraflexi-api-doc-cs,
  php-vitexsoftware-ease-fluentpdo-doc,
  php-vitexsoftware-ease-html-doc,
  php-vitexsoftware-rbczpremiumapi,
- mcprack-doc
+ mcprack-doc-cs,
+ mcprack-doc-en
 Architecture: all
 Section: web
 Priority: optional
