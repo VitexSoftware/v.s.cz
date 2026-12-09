@@ -18,18 +18,38 @@ if [ "$1" = "configure" ]; then
 
     apache_install $1
 
-    # Restore DB_PASSWORD saved by preinst before dpkg replaced the conffile
-    if [ -f /run/vscz-db-password.tmp ]; then
-        _pass=$(cat /run/vscz-db-password.tmp)
-        rm -f /run/vscz-db-password.tmp
-        if [ -n "$_pass" ] && [ -f /etc/vscz.env ]; then
-            sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$_pass|" /etc/vscz.env
+    # Restore the settings saved by preinst before dpkg replaced the conffile
+    if [ -f /run/vscz-env-saved.tmp ]; then
+        if [ -f /etc/vscz.env ]; then
+            while IFS= read -r _line; do
+                _key=${_line%%=*}
+                [ -n "$_key" ] || continue
+                # drop the packaged (empty) entry and append the saved value verbatim
+                grep -v "^${_key}=" /etc/vscz.env > /etc/vscz.env.new || true
+                printf '%s\n' "$_line" >> /etc/vscz.env.new
+                cat /etc/vscz.env.new > /etc/vscz.env
+                rm -f /etc/vscz.env.new
+            done < /run/vscz-env-saved.tmp
         fi
+        rm -f /run/vscz-env-saved.tmp
     fi
 
     # Ensure DB_TYPE is present in /etc/vscz.env (may be missing on pre-existing installs)
     if [ -f /etc/vscz.env ] && ! grep -q '^DB_TYPE=' /etc/vscz.env; then
         echo 'DB_TYPE=mysql' >> /etc/vscz.env
+    fi
+
+    # Ensure the article import / translation keys exist (missing on pre-existing installs)
+    if [ -f /etc/vscz.env ]; then
+        for _key in ARTICLE_IMPORT_TOKEN TRANSLATE_LLM_URL TRANSLATE_LLM_MODEL TRANSLATE_LLM_API_KEY; do
+            grep -q "^${_key}=" /etc/vscz.env || echo "${_key}=" >> /etc/vscz.env
+        done
+
+        # The file holds the DB password and the import token: not world readable
+        if getent group www-data >/dev/null 2>&1; then
+            chown root:www-data /etc/vscz.env
+        fi
+        chmod 0640 /etc/vscz.env
     fi
 
     # Run database migrations

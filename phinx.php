@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-// Load DB credentials from /etc/vscz.env
-$envFile = '/etc/vscz.env';
+// Load DB credentials from /etc/vscz.env (VSCZ_ENV_FILE overrides it for development)
+$envFile = getenv('VSCZ_ENV_FILE') ?: '/etc/vscz.env';
 
 if (file_exists($envFile)) {
     foreach (file($envFile, \FILE_IGNORE_NEW_LINES | \FILE_SKIP_EMPTY_LINES) as $line) {

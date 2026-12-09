@@ -21,11 +21,18 @@
       "VSCZ\\ui\\": "src/classes/ui/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "VSCZ\\Tests\\": "tests/"
+    }
+  },
   "require": {
     "ext-fileinfo": "*",
     "league/commonmark": "*",
     "vitexsoftware/ease-bootstrap5-widgets": "1.4.2",
-    "vitexsoftware/ease-fluentpdo": "1.4.2"
+    "vitexsoftware/ease-fluentpdo": "1.4.2",
+    "symfony/html-sanitizer": "^6.4 || ^7.0",
+    "ext-curl": "*"
   },
   "require-dev": {
     "phpunit/phpunit": "*",

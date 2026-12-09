@@ -16,6 +16,8 @@ Depends: ${misc:Depends},
  php-vitexsoftware-abraflexi-bricks,
  php-spojenet-abraflexi,
  php-league-commonmark,
+ php-symfony-html-sanitizer,
+ php-curl,
  php-symfony-deprecation-contracts,
  php-yaml,
  php-cakephp-phinx

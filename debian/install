@@ -1,5 +1,7 @@
 src/*.php                           usr/share/vitexsoftware.cz/
 src/data/github_repos.php          usr/share/vitexsoftware.cz/data/
+src/data/import_releases.php       usr/share/vitexsoftware.cz/data/
+src/api/*.php                       usr/share/vitexsoftware.cz/api/
 src/*.ico                           usr/share/vitexsoftware.cz/
 src/robots.txt                      usr/share/vitexsoftware.cz/
 src/sitemap.xml                     usr/share/vitexsoftware.cz/

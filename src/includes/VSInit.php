@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 namespace VSCZ;
 
-require_once '../vendor/autoload.php';
+require_once __DIR__.'/bootstrap.php';
 
 // The vhost's Apache "php_value include_path" narrows include_path to the
 // app's own directories, which hides the system PEAR packages (php-mail,
@@ -23,24 +23,16 @@ require_once '../vendor/autoload.php';
 // 'Mail.php'. Restore access to them without touching server config.
 set_include_path(get_include_path().\PATH_SEPARATOR.'/usr/share/php');
 
-if (!\defined('EASE_APPNAME')) {
-    \define('EASE_APPNAME', 'VitexSoftwareWEB');
-}
-
-date_default_timezone_set('Europe/Prague');
-
-\Ease\Shared::init([], '/etc/vscz.env');
-
 if (\PHP_SAPI === 'cli') {
     if (!\defined('EASE_LOGGER')) {
         \define('EASE_LOGGER', 'syslog|console|email');
     }
 
-    \Ease\Locale::singleton(null, '../i18n', 'vscz');
+    \Ease\Locale::singleton(null, \VSCZ_LOCALE_DIR, 'vscz');
 } else {
     // Session first, so the language chosen via ?locale= survives to the next page.
     session_start();
-    \Ease\Locale::singleton(ui\WebPage::preferredLocale('../i18n'), '../i18n', 'vscz');
+    \Ease\Locale::singleton(ui\WebPage::preferredLocale(\VSCZ_LOCALE_DIR), \VSCZ_LOCALE_DIR, 'vscz');
 }
 
 /**

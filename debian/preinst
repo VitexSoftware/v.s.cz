@@ -3,12 +3,21 @@
 
 set -e
 
+# Settings kept across the replacement of the /etc/vscz.env conffile
+KEEP_KEYS="DB_PASSWORD ARTICLE_IMPORT_TOKEN TRANSLATE_LLM_URL TRANSLATE_LLM_MODEL TRANSLATE_LLM_API_KEY TRANSLATE_LLM_TIMEOUT"
+
 if [ "$1" = "upgrade" ] || [ "$1" = "install" ]; then
     if [ -f /etc/vscz.env ]; then
-        _pass=$(grep '^DB_PASSWORD=' /etc/vscz.env | sed 's/^DB_PASSWORD=//')
-        if [ -n "$_pass" ]; then
-            printf '%s' "$_pass" > /run/vscz-db-password.tmp
-        fi
+        (
+            umask 077
+            : > /run/vscz-env-saved.tmp
+            for _key in $KEEP_KEYS; do
+                _val=$(grep "^${_key}=" /etc/vscz.env | head -n 1 | sed "s/^${_key}=//")
+                if [ -n "$_val" ]; then
+                    printf '%s=%s\n' "$_key" "$_val" >> /run/vscz-env-saved.tmp
+                fi
+            done
+        )
     fi
 fi
 

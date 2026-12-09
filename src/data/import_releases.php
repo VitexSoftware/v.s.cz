@@ -1,4 +1,3 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types=1);
@@ -16,9 +15,13 @@ declare(strict_types=1);
 
 namespace VSCZ;
 
-require_once __DIR__.'/../includes/VSInit.php';
+if (\PHP_SAPI !== 'cli') {
+    http_response_code(403);
 
-use League\CommonMark\GithubFlavoredMarkdownConverter;
+    exit('CLI only');
+}
+
+require_once __DIR__.'/../includes/bootstrap.php';
 
 // --- CLI argument parsing ---
 $opts = getopt('', ['dry-run', 'repo:', 'limit:', 'prereleases']);
@@ -26,22 +29,41 @@ $dryRun = isset($opts['dry-run']);
 $onlyRepo = $opts['repo'] ?? null;
 $releaseLimit = (int) ($opts['limit'] ?? 20);
 $includePre = isset($opts['prereleases']);
-$apiKey = getenv('ANTHROPIC_API_KEY') ?: '';
 
 if ($dryRun) {
     echo "[DRY-RUN] No DB writes will happen.\n";
 }
 
-if (!$apiKey) {
-    echo "[WARN] ANTHROPIC_API_KEY not set — Czech translations will fall back to English body.\n";
+// --- Setup ---
+$allRepos = require __DIR__.'/github_repos.php';
+$translator = TranslatorFactory::fromConfig();
+
+if ($translator instanceof NullTranslator) {
+    echo "[WARN] TRANSLATE_LLM_URL not set — Czech articles will fall back to the English text.\n";
 }
 
-// --- Setup ---
-$converter = new GithubFlavoredMarkdownConverter(['html_input' => 'allow', 'allow_unsafe_links' => true]);
-$newsModel = new News();
-$pdo = $newsModel->getFluentPDO()->getPdo();
+$realStore = new PdoNewsStore((new News())->getFluentPDO()->getPdo());
+$store = $dryRun
+    ? new class($realStore) implements NewsStore {
+        public function __construct(private NewsStore $real)
+        {
+        }
 
-$allRepos = require __DIR__.'/github_repos.php';
+        public function findIdBySourceUrl(string $sourceUrl): ?int
+        {
+            return $this->real->findIdBySourceUrl($sourceUrl);
+        }
+
+        public function insertIfAbsent(array $row): array
+        {
+            echo "  [DRY] Would insert: [{$row['language']}] {$row['title']}\n";
+
+            return [true, 0];
+        }
+    }
+    : $realStore;
+$importer = new ArticleImporter($store, $translator, $allRepos, VSCZ_WEB_ROOT);
+
 $repos = array_filter(
     $allRepos,
     static fn (string $k): bool => str_starts_with($k, 'VitexSoftware/'),
@@ -63,125 +85,9 @@ $totalInserted = 0;
 $totalSkipped = 0;
 $totalErrors = 0;
 
-// --- Helpers ---
-
-function resolveLogoUrl(string $repoName): string
-{
-    $base = __DIR__.'/..';
-
-    foreach ([
-        "img/{$repoName}.svg",
-        "img/deb/{$repoName}.svg",
-        "img/{$repoName}.png",
-        "img/deb/{$repoName}.png",
-    ] as $path) {
-        if (file_exists("{$base}/{$path}")) {
-            return $path;
-        }
-    }
-
-    return 'img/github.svg';
-}
-
-function translateToCs(string $text, string $apiKey, string $context = 'body'): string
-{
-    if (!$apiKey || !trim($text)) {
-        return $text;
-    }
-
-    $system = $context === 'title'
-        ? 'Translate the following GitHub release title to Czech. Keep version numbers, project names, and technical identifiers unchanged. Return only the translated title, nothing else.'
-        : 'Translate the following GitHub release notes from English to Czech. Keep ALL Markdown formatting, code blocks, commands, URLs, package names, and technical identifiers exactly as-is. Only translate prose text. Return only the translated text.';
-
-    $payload = json_encode([
-        'model' => 'claude-haiku-4-5-20251001',
-        'max_tokens' => 4096,
-        'system' => $system,
-        'messages' => [['role' => 'user', 'content' => $text]],
-    ]);
-
-    $ch = curl_init('https://api.anthropic.com/v1/messages');
-    curl_setopt_array($ch, [
-        \CURLOPT_RETURNTRANSFER => true,
-        \CURLOPT_HTTPHEADER => [
-            'x-api-key: '.$apiKey,
-            'anthropic-version: 2023-06-01',
-            'content-type: application/json',
-        ],
-        \CURLOPT_POSTFIELDS => $payload,
-        \CURLOPT_TIMEOUT => 30,
-    ]);
-    $raw = curl_exec($ch);
-    $code = curl_getinfo($ch, \CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if ($code !== 200 || !$raw) {
-        return $text;
-    }
-
-    $resp = json_decode($raw, true);
-
-    return $resp['content'][0]['text'] ?? $text;
-}
-
-function buildArticleHtml(
-    string $repoName,
-    string $tagName,
-    string $logoUrl,
-    string $bodyHtml,
-    string $githubUrl,
-    string $btnLabel,
-): string {
-    return <<<HTML
-<div class="release-info d-flex align-items-center gap-3 mb-4">
-  <img src="{$logoUrl}" alt="{$repoName}" style="height:48px;object-fit:contain;flex-shrink:0">
-  <div>
-    <h4 class="mb-0">{$repoName}</h4>
-    <span class="badge bg-secondary">{$tagName}</span>
-  </div>
-</div>
-{$bodyHtml}
-<div class="mt-3">
-  <a href="{$githubUrl}" class="btn btn-sm btn-outline-dark" target="_blank" rel="noopener">
-    {$btnLabel}
-  </a>
-</div>
-HTML;
-}
-
-function sourceExists(\PDO $pdo, string $url): bool
-{
-    $stmt = $pdo->prepare('SELECT id FROM news WHERE source_url = ? LIMIT 1');
-    $stmt->execute([$url]);
-
-    return (bool) $stmt->fetch();
-}
-
-function insertArticle(\PDO $pdo, array $data, bool $dryRun): bool
-{
-    if ($dryRun) {
-        echo "  [DRY] Would insert: [{$data['language']}] {$data['title']}\n";
-
-        return true;
-    }
-
-    $stmt = $pdo->prepare(
-        'INSERT INTO news (title, text, DatCreate, author, language, source_url) VALUES (?, ?, ?, 0, ?, ?)',
-    );
-
-    return $stmt->execute([
-        $data['title'],
-        $data['text'],
-        $data['DatCreate'],
-        $data['language'],
-        $data['source_url'],
-    ]);
-}
-
 // --- Main loop ---
 foreach ($repos as $repoPath => $_meta) {
     $repoName = substr($repoPath, \strlen('VitexSoftware/'));
-    $logoUrl = resolveLogoUrl($repoName);
 
     echo "\n[{$repoPath}]\n";
 
@@ -213,14 +119,10 @@ foreach ($repos as $repoPath => $_meta) {
         }
 
         $tag = $rel['tagName'];
-        $enSrcUrl = "https://github.com/{$repoPath}/releases/tag/{$tag}#en";
-        $csSrcUrl = "https://github.com/{$repoPath}/releases/tag/{$tag}#cs";
+        $sourceUrl = "https://github.com/{$repoPath}/releases/tag/{$tag}";
 
-        // Skip if both versions already exist
-        $enExists = sourceExists($pdo, $enSrcUrl);
-        $csExists = sourceExists($pdo, $csSrcUrl);
-
-        if ($enExists && $csExists) {
+        // Skip without calling GitHub when both language versions already exist
+        if ($importer->isImported($sourceUrl)) {
             echo "  SKIP {$tag} (already imported)\n";
             ++$totalSkipped;
 
@@ -244,61 +146,33 @@ foreach ($repos as $repoPath => $_meta) {
         }
 
         $data = json_decode($viewJson, true);
-        $body = $data['body'] ?? '';
-        $githubUrl = $data['url'] ?? "https://github.com/{$repoPath}/releases/tag/{$tag}";
-        $publishedAt = substr($data['publishedAt'] ?? date('Y-m-d H:i:s'), 0, 19);
-        $publishedAt = str_replace('T', ' ', $publishedAt);
 
-        // Convert markdown to HTML
-        $bodyHtml = $body ? $converter->convert($body)->getContent() : '';
+        try {
+            $results = $importer->import(new ArticleRequest(
+                "{$repoName} {$tag} released",
+                $sourceUrl,
+                'en',
+                $data['body'] ?? '',
+                null,
+                null,
+                null,
+                $data['publishedAt'] ?? null,
+            ));
+        } catch (\Throwable $exc) {
+            echo "  ! {$tag} import failed: ".$exc->getMessage()."\n";
+            ++$totalErrors;
 
-        // --- English article ---
-        if (!$enExists) {
-            $enTitle = "{$repoName} {$tag} released";
-            $enHtml = buildArticleHtml($repoName, $tag, $logoUrl, $bodyHtml, $githubUrl, 'View release on GitHub →');
-            $ok = insertArticle($pdo, [
-                'title' => $enTitle,
-                'text' => $enHtml,
-                'DatCreate' => $publishedAt,
-                'language' => 'en',
-                'source_url' => $enSrcUrl,
-            ], $dryRun);
-
-            if ($ok) {
-                echo "  + EN {$tag}\n";
-                ++$totalInserted;
-            } else {
-                echo "  ! EN {$tag} insert failed\n";
-                ++$totalErrors;
-            }
+            continue;
         }
 
-        // --- Czech article ---
-        if (!$csExists) {
-            $csBody = translateToCs($body ?: $repoName.' '.$tag, $apiKey, 'body');
-            $csTitle = translateToCs("{$repoName} {$tag} released", $apiKey, 'title');
-            $csHtml = buildArticleHtml(
-                $repoName,
-                $tag,
-                $logoUrl,
-                $body ? $converter->convert($csBody)->getContent() : '',
-                $githubUrl,
-                'Zobrazit vydání na GitHub →',
-            );
-            $ok = insertArticle($pdo, [
-                'title' => $csTitle,
-                'text' => $csHtml,
-                'DatCreate' => $publishedAt,
-                'language' => 'cs',
-                'source_url' => $csSrcUrl,
-            ], $dryRun);
+        foreach ($results as $result) {
+            $lang = strtoupper($result['lang']);
 
-            if ($ok) {
-                echo "  + CS {$tag}\n";
+            if ($result['status'] === 'inserted') {
+                echo "  + {$lang} {$tag}\n";
                 ++$totalInserted;
             } else {
-                echo "  ! CS {$tag} insert failed\n";
-                ++$totalErrors;
+                echo "  = {$lang} {$tag} (exists)\n";
             }
         }
     }

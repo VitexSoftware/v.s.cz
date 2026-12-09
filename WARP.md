@@ -63,6 +63,14 @@ make help
 - **Localization**: `i18n/` directory with 'vscz' domain
 - **Session**: PHP sessions initialized in VSInit.php
 
+## Article import
+
+Release articles are imported through `src/api/article-import.php` (Bearer token
+`ARTICLE_IMPORT_TOKEN` in `/etc/vscz.env`) using the shared `VSCZ\ArticleImporter`
+(also used by `src/data/import_releases.php`). Translation uses an OpenAI-compatible
+local LLM (`TRANSLATE_LLM_*`). Full request format, error codes and the release-skill
+step 19 snippet are in README.md. Tests: `vendor/bin/phpunit`.
+
 ## Key Files Structure
 
 - `index.php` - Main homepage with dynamic menu generation

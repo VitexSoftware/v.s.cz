@@ -21,6 +21,8 @@ require_once '/usr/share/php/EaseFluentPDO/autoload.php';
 
 require_once '/usr/share/php/League/CommonMark/autoload.php';
 
+require_once '/usr/share/php/Symfony/Component/HtmlSanitizer/autoload.php';
+
 // Create a simple fallback autoloader
 spl_autoload_register(function ($class): void {
     $file = str_replace('\\', '/', $class).'.php';
