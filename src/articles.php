@@ -22,7 +22,6 @@ $oPage->addItem(new ui\PageTop(_('Articles')));
 $oPage->container->addItem(new ui\PageHero(
     _('Articles'),
     _('Notes, releases and thoughts from Vitex Software'),
-    _('From the workshop'),
 ));
 
 $lang2    = \Ease\Locale::singleton()->get2Code();

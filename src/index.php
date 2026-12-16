@@ -424,10 +424,8 @@ $oPage->head->addItem('<meta name="twitter:card" content="summary_large_image">'
 
 $home = $oPage->container->addItem(new \Ease\Html\DivTag(null, ['class' => 'vs-home']));
 $home->addItem(ui\HomePage::hero());
-$home->addItem('<div class="spectrum"></div>');
 $home->addItem(ui\HomePage::products());
 $home->addItem(ui\HomePage::pricing());
-$home->addItem('<div class="spectrum"></div>');
 $home->addItem(ui\HomePage::projects());
 $home->addItem(ui\HomePage::catalog([
     _('Applications') => $appMenu,

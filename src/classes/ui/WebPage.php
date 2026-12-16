@@ -26,7 +26,7 @@ class WebPage extends \Ease\TWB5\WebPage
     /**
      * Bump when css/vitex.css or js/vitex.js change, so browsers fetch the new version.
      */
-    public const ASSET_VERSION = '1.3.0';
+    public const ASSET_VERSION = '2.0.0';
     public string $bootstrapThemeCSS = '';
     public \Ease\TWB5\Container $container;
     public $column1;
@@ -42,18 +42,16 @@ class WebPage extends \Ease\TWB5\WebPage
         // Light/dark mode before the first paint, so the page does not flash (dark is the default).
         $this->head->addItem('<script>(function(){var t="dark";try{t=localStorage.getItem("vsTheme")||t}catch(e){}var d=document.documentElement;d.classList.add("js");d.setAttribute("data-theme",t);d.setAttribute("data-bs-theme",t)})()</script>');
         $this->head->addItem('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
-        $this->includeCss('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Caveat:wght@400;500&display=swap');
+        $this->includeCss('https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=Caveat:wght@400;500&display=swap');
         $this->includeCss('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css');
         $this->includeCss('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/v4-shims.min.css');
-        $this->includeCss('css/default.css');
-        $this->includeCSS('css/github-activity.css');
         $this->includeCss('css/vitex.css?v='.self::ASSET_VERSION);
         $this->includeJavaScript('js/vitex.js?v='.self::ASSET_VERSION);
 
         $this->head->addItem('<link rel="icon" type="image/png" href="img/tux-server.png" />');
         $this->head->addItem('<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">');
         $this->head->addItem('<link rel="alternate" type="application/rss+xml" title="RSS" href="rss.php">');
-        $this->head->addItem('<meta name="theme-color" content="#1d1440">');
+        $this->head->addItem('<meta name="theme-color" content="#1e0f3a">');
 
         $this->body->setTagID('page-top');
         $this->container = $this->addItem(new \Ease\TWB5\Container());

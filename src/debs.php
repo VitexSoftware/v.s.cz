@@ -27,7 +27,6 @@ $oPage->addItem(new ui\PageTop(_('Debian Repository')));
 $oPage->container->addItem(new ui\PageHero(
     _('Debian Repository'),
     _('500+ packages for Debian and Ubuntu'),
-    _('Packages'),
 ));
 $repodir = 'repo';
 

@@ -28,7 +28,6 @@ $oPage->addItem(new ui\PageTop('Vitex Software - '._('contacts')));
 $oPage->container->addItem(new ui\PageHero(
     _('Contact'),
     _('Write or call – we will gladly show you what can be automated in your company.'),
-    'Vitex Software',
 ));
 
 $t = static fn (string $text): string => _($text);

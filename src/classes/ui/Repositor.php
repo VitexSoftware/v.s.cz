@@ -101,8 +101,7 @@ class Repositor extends \Ease\Html\DivTag
                 $package, $installs, $downloads]);
         }
 
-        $ptable->setTagProperty('style', 'background-color:rgba(0, 0, 0, 0.5); color: white;');
-
+        
         $this->addItem($ptable);
     }
 

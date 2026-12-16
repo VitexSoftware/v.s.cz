@@ -149,7 +149,7 @@ class MainMenu extends Navbar
         $controls->addItem($langs);
         $controls->addItem('<button type="button" class="icon-btn theme-toggle" aria-label="'._('Switch light / dark mode').'" title="'._('Switch light / dark mode').'">'
             .'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button>');
-        $controls->addItem(new ATag('kontakt.php', _('Get a free quote'), ['class' => 'btn btn-glow btn-sm']));
+        $controls->addItem(new ATag('kontakt.php', _('Get a free quote'), ['class' => 'btn btn-line btn-sm']));
         $collapse->addItem($controls);
 
         return $collapse;
@@ -167,38 +167,14 @@ class MainMenu extends Navbar
     }
 
     /**
-     * Přidá do stránky javascript pro skrývání oblasti stavových zpráv.
+     * Status messages go below the fixed header, not inside it.
      */
-    public function finalize(): void
+    public function draw(): void
     {
+        parent::draw();
+
         if (!empty(Shared::logger()->getMessages())) {
-            WebPage::singleton()->addCss(<<<'EOD'
-
-
-#smdrag { height: 8px;
-          background-image:  url( img/slidehandle.png );
-          background-color: #ccc;
-          background-repeat: no-repeat;
-          background-position: top center;
-          cursor: ns-resize;
-}
-#smdrag:hover { background-color: #f5ad66; }
-
-
-EOD);
-
-            $this->addItem(WebPage::singleton()->getStatusMessagesBlock(['id' => 'status-messages', 'title' => _('Click to hide messages')]));
-            $this->addItem(new DivTag(null, ['id' => 'smdrag', 'style' => 'margin-bottom: 5px']));
-            // \Ease\Shared::singleton()->cleanMessages();
-            WebPage::singleton()->addCss('.dropdown-menu { overflow-y: auto } ');
-            WebPage::singleton()->addJavaScript(
-                "$('.dropdown-menu').css('max-height',$(window).height()-100);",
-                null,
-                true,
-            );
-            $this->includeJavaScript('js/slideupmessages.js');
+            WebPage::singleton()->getStatusMessagesBlock(['id' => 'status-messages', 'title' => _('Click to hide messages')])->draw();
         }
-
-        parent::finalize();
     }
 }

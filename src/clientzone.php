@@ -45,7 +45,7 @@ $hero->addItem(new \Ease\Html\PTag(
 ));
 $hero->addItem(new \Ease\Html\DivTag([
     new \Ease\TWB5\LinkButton('https://shop.vitexsoftware.com/', '▶ '._('Otevřít živou ukázku'), 'primary', ['class' => 'btn-lg mt-2 me-2']),
-    new \Ease\TWB5\LinkButton('https://github.com/VitexSoftware/AbraFlexi-ClientZone', '↗ '._('Zobrazit na GitHubu'), 'outline-secondary', ['class' => 'btn-lg mt-2']),
+    new \Ease\TWB5\LinkButton('https://github.com/VitexSoftware/AbraFlexi-ClientZone', _('Zobrazit na GitHubu'), 'outline-secondary', ['class' => 'btn-lg mt-2']),
 ]));
 
 // ── CO TO UMÍ ────────────────────────────────────────────────────────────────
@@ -131,7 +131,7 @@ $cta->addItem(new \Ease\Html\PTag(
     _('Nasazení na míru, napojení na vaši AbraFlexi a nastavení ceníku zajistíme. Ozvěte se, pomůžeme s nasazením.'),
     ['class' => 'lead'],
 ));
-$cta->addItem(new \Ease\TWB5\LinkButton('kontakt.php', _('Nezávazně poptat').' →', 'primary', ['class' => 'btn-lg']));
+$cta->addItem(new \Ease\TWB5\LinkButton('kontakt.php', _('Nezávazně poptat'), 'primary', ['class' => 'btn-lg']));
 
 $oPage->addItem(new ui\PageBottom());
 

@@ -111,7 +111,6 @@ $projectLogo = static function (string $name) use ($logoExts, $logoDirs): ?strin
 $oPage->container->addItem(new ui\PageHero(
     _('Open Source Projects'),
     _('Libraries, tools and applications for AbraFlexi, Pohoda and Debian – all of it on GitHub.'),
-    _('Projects'),
 ));
 
 $filterBar = new \Ease\Html\DivTag(null, ['class' => 'mb-3']);

@@ -1904,14 +1904,14 @@ msgstr "E-mail"
 msgid "Fio bank statement imported"
 msgstr "Výpis z Fio importován"
 
-msgid "Pohoda · 23 transactions"
-msgstr "Pohoda · 23 pohybů"
+msgid "23 transactions in Pohoda"
+msgstr "23 pohybů v Pohodě"
 
 msgid "Payments matched to invoices"
 msgstr "Platby spárovány s fakturami"
 
-msgid "AbraFlexi · by variable symbol"
-msgstr "AbraFlexi · podle VS"
+msgid "in AbraFlexi, by variable symbol"
+msgstr "v AbraFlexi, podle VS"
 
 msgid "Payment reminders sent"
 msgstr "Upomínky odeslány"
@@ -1934,8 +1934,8 @@ msgstr "pohledávky a cashflow"
 msgid "Raiffeisenbank transactions"
 msgstr "Transakce z Raiffeisenbank"
 
-msgid "AbraFlexi · bank movements"
-msgstr "AbraFlexi · bankovní pohyby"
+msgid "bank movements in AbraFlexi"
+msgstr "bankovní pohyby v AbraFlexi"
 
 msgid "Technology"
 msgstr "Technologie"
@@ -1967,8 +1967,8 @@ msgstr "O nás"
 msgid "Example of a MultiFlexi morning"
 msgstr "Ukázka rána s MultiFlexi"
 
-msgid "this morning · example"
-msgstr "dnes ráno · ukázka"
+msgid "this morning, an example"
+msgstr "dnes ráno, ukázka"
 
 msgid "A better world starts with good software"
 msgstr "Lepší svět začíná dobrým softwarem"
@@ -2195,8 +2195,8 @@ msgstr "Přepnout světlý / tmavý režim"
 msgid "Get a free quote"
 msgstr "Nezávazně poptat"
 
-msgid "Code · Nature · Freedom"
-msgstr "Kód · Příroda · Svoboda"
+msgid "Code, Nature, Freedom"
+msgstr "Kód, Příroda, Svoboda"
 
 msgid "Magnetic Nymph – the Vitex Software mascot"
 msgstr "Magnetic Nymph – maskotka Vitex Software"
@@ -2714,9 +2714,6 @@ msgstr "Účty na tomto webu mají jen redaktoři. Pokud potřebujete přístup 
 #~ msgid "New"
 #~ msgstr "Nový"
 
-#~ msgid "Company"
-#~ msgstr "Firma"
-
 #~ msgid "Overview"
 #~ msgstr "Přehled"
 
@@ -2868,8 +2865,6 @@ msgstr "Účty na tomto webu mají jen redaktoři. Pokud potřebujete přístup 
 #~ msgid "Which version of the changes will begin sending following changes"
 #~ msgstr "Verze od které započne posílání následujích změn"
 
-#~ msgid "Operation"
-#~ msgstr "Operace"
 
 #~ msgid "Record number"
 #~ msgstr "Číslo záznamu"

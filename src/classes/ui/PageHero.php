@@ -16,25 +16,20 @@ declare(strict_types=1);
 namespace VSCZ\ui;
 
 /**
- * Header of a subpage: eyebrow, title and lead on a soft nebula, full width.
+ * Header of a subpage: title, lead and actions.
  */
 class PageHero extends \Ease\Html\DivTag
 {
     /**
      * @param string $title   page title (H1)
      * @param string $lead    one-sentence description
-     * @param string $eyebrow small label above the title
      * @param mixed  $actions buttons or other content under the lead
      */
-    public function __construct(string $title, string $lead = '', string $eyebrow = '', $actions = null)
+    public function __construct(string $title, string $lead = '', $actions = null)
     {
         parent::__construct(null, ['class' => 'page-hero']);
 
         $inner = $this->addItem(new \Ease\Html\DivTag(null, ['class' => 'page-hero-inner']));
-
-        if ($eyebrow !== '') {
-            $inner->addItem(new \Ease\Html\DivTag($eyebrow, ['class' => 'eyebrow']));
-        }
 
         $inner->addItem(new \Ease\Html\H1Tag($title));
 

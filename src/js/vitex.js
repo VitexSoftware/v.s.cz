@@ -1,6 +1,6 @@
 /*
  * Vitex Software – UI behaviour: light/dark toggle, sticky header, fade-in on scroll,
- * tabs, the rotating MultiFlexi feed and the hero parallax.
+ * tabs and the rotating MultiFlexi feed.
  */
 (function () {
     'use strict';
@@ -78,22 +78,6 @@
                 next++;
             }, 2600);
         });
-
-        var scene = document.querySelector('.landscape svg');
-        if (scene && reduce && scene.pauseAnimations) {
-            scene.pauseAnimations();
-        }
-
-        // Gentle parallax of the planet horizon.
-        var ridges = document.querySelectorAll('.landscape .ridge');
-        if (ridges.length && !reduce) {
-            window.addEventListener('scroll', function () {
-                var y = Math.min(window.scrollY, 900);
-                ridges.forEach(function (ridge) {
-                    ridge.style.transform = 'translateY(' + (-y * ridge.getAttribute('data-depth') / 300) + 'px)';
-                });
-            }, { passive: true });
-        }
     }
 
     if (document.readyState === 'loading') {

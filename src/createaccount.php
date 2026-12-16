@@ -23,8 +23,7 @@ $oPage->addItem(new ui\PageTop(_('Create account')));
 $oPage->container->addItem(new ui\PageHero(
     _('Registration is not available'),
     _('Accounts on this site are only for editors. If you need access or anything else, write to us.'),
-    'Vitex Software',
-    [new \Ease\Html\ATag('kontakt.php', _('Contact').' <span class="arrow">→</span>', ['class' => 'btn btn-glow'])],
+    [new \Ease\Html\ATag('kontakt.php', _('Contact').'', ['class' => 'btn btn-glow'])],
 ));
 $oPage->addItem(new ui\PageBottom());
 $oPage->draw();

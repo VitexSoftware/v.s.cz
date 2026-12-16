@@ -83,10 +83,10 @@ $oPage->addItem(new ui\PageTop(_('Automatizace na klíč — Vitex Software')));
 $oPage->container->addItem(new ui\PageHero(
     _('Automatizace účetnictví na klíč'),
     _('Přestaňte dělat ručně to, co zvládne stroj. Nastavím to a provozuji za vás — vy jen koukáte na výsledek.'),
-    _('78 hotových automatizací').' · '._('AbraFlexi i Pohoda').' · '._('hostováno na MultiFlexi'),
     [
-        new \Ease\Html\ATag('kontakt.php', _('Nezávazně poptat').' <span class="arrow">→</span>', ['class' => 'btn btn-glow']),
+        new \Ease\Html\ATag('kontakt.php', _('Nezávazně poptat').'', ['class' => 'btn btn-glow']),
         new \Ease\Html\ATag('https://multiflexi.eu/', 'MultiFlexi.eu', ['class' => 'btn btn-line']),
+        new \Ease\Html\PTag(_('78 hotových automatizací').', '._('AbraFlexi i Pohoda').', '._('hostováno na MultiFlexi'), ['class' => 'page-note']),
     ],
 ));
 
@@ -213,7 +213,7 @@ $cta->addItem(new \Ease\Html\PTag(
     _('Jedna automatizace obvykle ušetří víc hodin práce za měsíc, než stojí za rok. Ozvěte se, 15 minut vám to ukážu na vašich datech.'),
     ['class' => 'lead'],
 ));
-$cta->addItem(new \Ease\TWB5\LinkButton('kontakt.php', _('Nezávazně poptat').' →', 'primary', ['class' => 'btn-lg']));
+$cta->addItem(new \Ease\TWB5\LinkButton('kontakt.php', _('Nezávazně poptat'), 'primary', ['class' => 'btn-lg']));
 
 $oPage->addItem(new ui\PageBottom());
 

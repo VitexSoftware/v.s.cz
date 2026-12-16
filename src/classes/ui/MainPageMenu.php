@@ -119,7 +119,7 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
         } elseif ($githubRepo) {
             $footer->addItem(new \Ease\Html\ATag(
                 $url,
-                '↗ '._('View on GitHub'),
+                _('View on GitHub'),
                 ['class' => 'btn btn-sm btn-outline-secondary'],
             ));
         }
@@ -348,6 +348,11 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
      */
     private static function makeCardShell(string $iconSrc, string $title, string $linkUrl): array
     {
+        // A package without its own icon gets the generic one instead of a broken picture.
+        if (!str_contains($iconSrc, '://') && !is_file(\dirname(__DIR__, 2).'/'.$iconSrc)) {
+            $iconSrc = 'img/deb-package.png';
+        }
+
         $icon = new \Ease\Html\ImgTag($iconSrc, $title, [
             'alt' => $title,
             'style' => 'width:72px;height:72px;object-fit:contain;',
@@ -356,8 +361,8 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
         $iconWrap = new \Ease\Html\DivTag(
             new \Ease\Html\ATag($linkUrl, $icon),
             [
-                'class' => 'flex-shrink-0 d-flex align-items-center justify-content-center p-3 border-end',
-                'style' => 'width:100px;background:#fff;',
+                'class' => 'flex-shrink-0 d-flex align-items-center justify-content-center p-3 border-end icon-sheet',
+                
             ],
         );
 
