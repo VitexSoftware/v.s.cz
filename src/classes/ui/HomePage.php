@@ -236,6 +236,7 @@ HTML;
         foreach ([
             ['--p1', 'https://multiflexi.eu/', 'img/multiflexi.svg', 'MultiFlexi', $t('Runs, schedules and watches integrations on top of AbraFlexi and Pohoda.')],
             ['--p3', 'mcprack.php', 'img/mcprack.svg', 'MCPRack', $t('Catalog of MCP servers and configuration generator for AI tools.')],
+            ['--p5', 'clientzone.php', 'img/clientzone.svg', 'AbraFlexi ClientZone', $t('Customer self-service portal on top of AbraFlexi: price list, orders, invoices.')],
             ['--p4', 'https://github.com/VitexSoftware/jaspercompiler', 'img/jaspercompiler.svg', 'Jasper Compiler', $t('Jasper report compiler with AbraFlexi support.')],
             ['--p2', 'https://github.com/Spoje-NET/php-flexibee', 'img/php-flexibee.svg', 'PHP AbraFlexi', $t('Library for the AbraFlexi REST API.')],
         ] as $i => [$color, $url, $icon, $name, $text]) {

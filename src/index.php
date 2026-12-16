@@ -81,6 +81,13 @@ $appMenu->addMenuItem(
 );
 
 $appMenu->addMenuItem(
+    _('ClientZone'),
+    'clientzone.php',
+    'img/clientzone.svg',
+    _('Customer self-service portal for AbraFlexi'),
+);
+
+$appMenu->addMenuItem(
     _('Repository'),
     'https://repo.vitexsoftware.com',
     'img/deb-package.png',
