@@ -48,7 +48,8 @@ if (!\defined('VSCZ_WEB_ROOT')) {
 
 if (!\defined('VSCZ_LOCALE_DIR')) {
     $vsczDevLocale = \dirname(__DIR__, 2).'/i18n';
-    \define('VSCZ_LOCALE_DIR', is_dir($vsczDevLocale) ? $vsczDevLocale : '/usr/share/locale');
+    // Look for our catalogue, not just the directory: installed, this path is Debian's /usr/share/i18n.
+    \define('VSCZ_LOCALE_DIR', is_file($vsczDevLocale.'/cs_CZ/LC_MESSAGES/vscz.mo') ? $vsczDevLocale : '/usr/share/locale');
     unset($vsczDevLocale);
 }
 
