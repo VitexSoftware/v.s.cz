@@ -1955,6 +1955,9 @@ msgstr "open source projekty"
 msgid "We save time, simplify work and give modern technology a meaning."
 msgstr "Šetříme čas, zjednodušujeme práci a dáváme smysl moderním technologiím."
 
+msgid "We save time, simplify work and give modern technology a meaning. We are Vitex Software"
+msgstr "Šetříme čas, zjednodušujeme práci a dáváme smysl moderním technologiím. Jsme Vitex Software"
+
 msgid "cyber hippies with a clear head and working code."
 msgstr "cyber hippies s čistou hlavou a funkčním kódem."
 
