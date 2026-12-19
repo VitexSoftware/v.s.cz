@@ -18,8 +18,8 @@ namespace VSCZ;
 require_once 'includes/VSInit.php';
 
 // ── SEO / Open Graph ────────────────────────────────────────────────────────
-$ogTitle = _('MCPRack — MCP Self-Service Server Catalog & Config Generator');
-$ogDesc = _('Centralizovaná správa a distribuce konfigurací MCP serverů pro Claude Desktop, GitHub Copilot a další MCP klienty. Katalog, self-service výběr, bezpečné credentials ve Vaultwardenu.');
+$ogTitle = _('MCPRack — brána, katalog a nástroje pro MCP');
+$ogDesc = _('Ekosystém MCPRack: samoobslužný katalog MCP serverů, HTTP brána pro AI klienty, synchronizace konfigurací a desítky hotových MCP serverů od Vitex Software.');
 $oPage->head->addItem('<meta name="description" content="'.htmlspecialchars($ogDesc).'">');
 $oPage->head->addItem('<meta property="og:type" content="website">');
 $oPage->head->addItem('<meta property="og:title" content="'.htmlspecialchars($ogTitle).'">');
@@ -31,116 +31,152 @@ $oPage->head->addItem('<meta name="twitter:title" content="'.htmlspecialchars($o
 $oPage->head->addItem('<meta name="twitter:description" content="'.htmlspecialchars($ogDesc).'">');
 $oPage->head->addItem('<meta name="twitter:image" content="https://vitexsoftware.com/img/mcprack-social-preview.png">');
 
-$oPage->addItem(new ui\PageTop(_('MCPRack — Vitex Software')));
+$t = static fn (string $text): string => _($text);
+$docs = '/mcprack-doc-'.(0 === strpos((string) \Ease\Locale::$localeUsed, 'cs') ? 'cs' : 'en').'/';
+$demo = 'https://mcprack.vitexsoftware.com/login?username=demo&amp;password=demo';
+
+$oPage->addItem(new ui\PageTop(_('MCPRack')));
 
 // ── HERO ─────────────────────────────────────────────────────────────────────
-$hero = $oPage->container->addItem(new \Ease\Html\DivTag(null, ['class' => 'text-center py-5']));
-$hero->addItem(new \Ease\Html\ImgTag('img/mcprack.svg', 'MCPRack', ['style' => 'height: 90px', 'class' => 'mb-3']));
-$hero->addItem(new \Ease\Html\H1Tag(_('MCPRack')));
-$hero->addItem(new \Ease\Html\PTag(
-    _('MCP Self-Service Server Catalog & Config Generator'),
-    ['class' => 'lead'],
-));
-$hero->addItem(new \Ease\Html\PTag(
-    _('Bezpečně naservírujte AI klientům (Claude Desktop, GitHub Copilot, další MCP nástroje) přístup ke všem backendovým službám — bez tvrdě zadrátovaných secretů a bez ruční konfigurace na každém stroji.'),
-    ['class' => 'text-muted'],
-));
-$hero->addItem(new \Ease\Html\DivTag([
-    new \Ease\TWB5\LinkButton('https://mcprack.vitexsoftware.com/login?username=demo&password=demo', '▶ '._('Vyzkoušet živé demo'), 'primary', ['class' => 'btn-lg mt-2 me-2']),
-    new \Ease\TWB5\LinkButton('https://github.com/VitexSoftware/mcprack', _('Zobrazit na GitHubu'), 'outline-secondary', ['class' => 'btn-lg mt-2 me-2']),
-    new \Ease\TWB5\LinkButton('/mcprack-doc-'.(0 === strpos((string) \Ease\Locale::$localeUsed, 'cs') ? 'cs' : 'en').'/', '📖 '._('Documentation'), 'outline-secondary', ['class' => 'btn-lg mt-2']),
-]));
-
-$oPage->container->addItem(new \Ease\Html\DivTag(
-    new \Ease\Html\ImgTag('img/mcprack-catalog-screenshot.png', _('MCPRack — katalog MCP serverů'), ['class' => 'img-fluid rounded shadow-sm', 'style' => 'max-width: 720px;']),
-    ['class' => 'text-center mb-5'],
+$oPage->container->addItem(new ui\PageHero(
+    'MCPRack',
+    $t('Jeden katalog MCP serverů, jedna brána pro AI klienty a hotová konfigurace pro každého uživatele.'),
+    [
+        new \Ease\Html\ATag($demo, $t('Živé demo'), ['class' => 'btn btn-glow']),
+        new \Ease\Html\ATag('https://github.com/VitexSoftware/mcprack', 'GitHub', ['class' => 'btn btn-line']),
+    ],
+    '<img src="img/mcprack-app-icon.svg" alt="MCPRack" width="24" height="24" loading="eager">',
+    $t('Katalog, brána a správa přístupu na jednom místě'),
 ));
 
-// ── CO TO UMÍ ────────────────────────────────────────────────────────────────
-$oPage->container->addItem(new \Ease\Html\H2Tag(_('Co to umí'), ['class' => 'text-center mt-4']));
+// ── EKOSYSTÉM ───────────────────────────────────────────────────────────────
+$oPage->container->addItem(<<<HTML
+<section class="page-section page-section-lg" id="ekosystem">
+  <div class="page-section-head">
+    <h2>{$t('Ekosystém')}</h2>
+  </div>
+  <div class="card-grid">
+    <article class="info-card">
+      <div class="ic"><i class="fa-solid fa-server" aria-hidden="true"></i></div>
+      <h3><a href="https://github.com/VitexSoftware/mcprack">mcprack</a></h3>
+      <p>{$t('Katalog, HTTP brána a generátor konfigurací.')}</p>
+    </article>
+    <article class="info-card">
+      <div class="ic"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i></div>
+      <h3><a href="https://github.com/VitexSoftware/mcprack-client">mcprack-client</a></h3>
+      <p>{$t('Synchronizace konfigurací do klientských nástrojů.')}</p>
+    </article>
+    <article class="info-card">
+      <div class="ic"><i class="fa-solid fa-cubes" aria-hidden="true"></i></div>
+      <h3><a href="https://github.com/VitexSoftware/mcprack-ansible-collection">Ansible</a></h3>
+      <p>{$t('Instalace, konfigurace, uživatelé a katalog.')}</p>
+    </article>
+    <article class="info-card">
+      <div class="ic"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></div>
+      <h3><a href="https://github.com/Spoje-NET/policy-agent">policy-agent</a></h3>
+      <p>{$t('Agent na lokálním LLM řízený politikami.')}</p>
+    </article>
+  </div>
+</section>
+HTML);
 
-$schopnosti = [
-    [
-        'ico' => 'fa-user-shield',
-        'nadpis' => _('Admin UI'),
-        'body' => [
-            _('Registrace MCP serverů, proměnné prostředí a výchozí hodnoty'),
-            _('Secrety uloženy ve Vaultwardenu, ne v databázi'),
-        ],
-    ],
-    [
-        'ico' => 'fa-list-check',
-        'nadpis' => _('Katalog pro uživatele'),
-        'body' => [
-            _('Procházení dostupných serverů'),
-            _('Self-service výběr podle potřeby, volba cílového klienta'),
-        ],
-    ],
-    [
-        'ico' => 'fa-gears',
-        'nadpis' => _('Generátor konfigurace'),
-        'body' => [
-            _('Automatické sestavení .json/.env konfigurace na míru uživateli'),
-            _('Podpora Claude Desktop, GitHub Copilot a dalších MCP klientů'),
-        ],
-    ],
-    [
-        'ico' => 'fa-network-wired',
-        'nadpis' => _('HTTP proxy'),
-        'body' => [
-            _('Každý stdio MCP server je defaultně dostupný přes HTTP'),
-            _('Žádná nutnost lokálního spouštění ani samostatné proxy služby'),
-        ],
-    ],
-];
+// ── MCP SERVERY ─────────────────────────────────────────────────────────────
+$oPage->container->addItem(<<<HTML
+<section class="page-section" id="servery">
+  <div class="page-section-head">
+    <h2>{$t('MCP servery')}</h2>
+    <p>{$t('Téměř čtyřicet serverů pro infrastrukturu, firmy i tvorbu.')}</p>
+  </div>
+  <div class="page-band">
+    <ul class="page-rows">
+      <li><span class="label">{$t('Infrastruktura')}</span><b>Zabbix, NetBox, LibreNMS, UniFi, Grafana, Graylog, Wazuh, Snipe-IT, ISPConfig, Subreg</b></li>
+      <li><span class="label">{$t('Komunikace')}</span><b>{$t('E-mail (IMAP/SMTP)')}, {$t('Datové schránky')}, Google Workspace, GroupOffice, Nextcloud, Redmine</b></li>
+      <li><span class="label">{$t('Ekonomika a obchod')}</span><b>AbraFlexi, Pohoda, Raynet, Magento, {$t('ČNB kurzy')}</b></li>
+      <li><span class="label">{$t('Sociální sítě')}</span><b>Facebook, Mastodon, X/Twitter, Patreon</b></li>
+      <li><span class="label">{$t('Nástroje a tvorba')}</span><b>{$t('Souborový systém')}, WebDriver, ADB, Ollama, InvokeAI, Blender, WakaTime, Mathematica</b></li>
+      <li><span class="label">{$t('Znalosti a právo')}</span><b>Graphiti, Judr, Relate</b></li>
+    </ul>
+  </div>
+</section>
+HTML);
 
-$schopnostiRow = $oPage->container->addItem(new \Ease\TWB5\Row(null, 0, ['class' => 'g-3 mt-1']));
+// ── KATALOG ────────────────────────────────────────────────────────────────
+$oPage->container->addItem(<<<HTML
+<section class="page-section" id="katalog">
+  <div class="page-section-head">
+    <h2>{$t('Jeden katalog, jedna konfigurace')}</h2>
+    <p>{$t('Administrátor zaregistruje server jednou. Uživatel si vybere, co potřebuje, a stáhne hotovou konfiguraci.')}</p>
+  </div>
+  <figure class="page-figure">
+    <img src="img/mcprack-catalog-screenshot.png" alt="{$t('Katalog MCP serverů v MCPRack')}" width="1187" height="1130" loading="lazy">
+    <figcaption>{$t('Katalog MCP serverů v MCPRack')}</figcaption>
+  </figure>
+</section>
+HTML);
 
-foreach ($schopnosti as $s) {
-    $telo = new \Ease\Html\DivTag(null, ['class' => 'card-body']);
-    $telo->addItem(new \Ease\Html\DivTag(
-        '<i class="fas '.$s['ico'].' fa-2x text-secondary"></i>',
-        ['class' => 'text-center mb-2'],
-    ));
-    $telo->addItem(new \Ease\Html\H3Tag($s['nadpis'], ['class' => 'h5 text-center']));
-    $ul = $telo->addItem(new \Ease\Html\UlTag());
+// ── KLIENTI ────────────────────────────────────────────────────────────────
+$oPage->container->addItem(<<<HTML
+<section class="page-section" id="klienti">
+  <div class="page-section-head">
+    <h2>{$t('Klienti')}</h2>
+    <p>{$t('Konfiguraci vygenerujete pro svůj nástroj nebo ji necháte průběžně synchronizovat.')}</p>
+  </div>
+  <div class="system-grid">
+    <span>Claude Desktop</span>
+    <span>Claude Code</span>
+    <span>Cline</span>
+    <span>Cursor</span>
+    <span>VS Code / Copilot</span>
+    <span>Mistral Vibe</span>
+    <span>Hermes</span>
+    <span>{$t('další MCP klienti')}</span>
+  </div>
+</section>
+HTML);
 
-    foreach ($s['body'] as $li) {
-        $ul->addItemSmart($li);
-    }
-
-    $col = $schopnostiRow->addColumn(6);
-    $col->addTagClass('col-lg-3');
-    $col->addItem(new \Ease\TWB5\Card($telo, ['class' => 'h-100 shadow-sm']));
-}
-
-// ── KLÍČOVÉ VLASTNOSTI ───────────────────────────────────────────────────────
-$oPage->container->addItem(new \Ease\Html\H2Tag(_('Klíčové vlastnosti'), ['class' => 'text-center mt-5']));
-
-$vlastnosti = [
-    _('Secrety ve Vaultwardenu, ostatní konfigurace přímo v DB'),
-    _('Uživatelský přepis credentials pro jakýkoli server'),
-    _('Podpora více klientů (Claude Desktop, GitHub Copilot, …)'),
-    _('Admin může za uživatele vygenerovat a předat konfiguraci'),
-    _('Izolovaná proxy instance pro každou dvojici uživatel/server'),
-    _('Funguje i bez Vaultwardenu (lokální šifrovaný fallback)'),
-    _('Volitelná LDAP/AD autentizace'),
-    _('JSON REST API /api/v1 pro skripty a CI'),
-];
-$badges = $oPage->container->addItem(new \Ease\Html\DivTag(null, ['class' => 'text-center mb-3']));
-
-foreach ($vlastnosti as $v) {
-    $badges->addItem(new \Ease\Html\SpanTag($v, ['class' => 'badge text-bg-secondary fs-6 me-2 mb-2']));
-}
+// ── INSTALACE ──────────────────────────────────────────────────────────────
+$oPage->container->addItem(<<<HTML
+<section class="page-section page-section-lg" id="instalace">
+  <div class="page-section-head">
+    <h2>{$t('Instalace a dokumentace')}</h2>
+  </div>
+  <div class="install-grid">
+    <div class="install-panel">
+      <h3>{$t('Z repozitáře')}</h3>
+      <pre><code>apt install mcprack</code></pre>
+      <p>{$t('Balíček pro Debian a Ubuntu najdete v našem repozitáři.')}</p>
+      <div class="cta-row">
+        <a class="btn btn-line" href="debs.php">Debian Repository</a>
+      </div>
+    </div>
+    <div class="install-panel">
+      <h3>{$t('Vyzkoušejte a čtěte dál')}</h3>
+      <p>{$t('Demo běží veřejně, dokumentace je v češtině i angličtině.')}</p>
+      <div class="cta-row">
+        <a class="btn btn-glow" href="{$demo}">{$t('Živé demo')}</a>
+        <a class="btn btn-line" href="{$docs}">{$t('Dokumentace')}</a>
+        <a class="btn btn-line" href="https://github.com/VitexSoftware/mcprack">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+HTML);
 
 // ── ZÁVĚREČNÉ CTA ────────────────────────────────────────────────────────────
-$cta = $oPage->container->addItem(new \Ease\Html\DivTag(null, ['class' => 'text-center py-5']));
-$cta->addItem(new \Ease\Html\H2Tag(_('Chcete MCPRack nasadit u sebe?')));
-$cta->addItem(new \Ease\Html\PTag(
-    _('Balíček .deb, systemd hardening a ukázková konfigurace reverzní proxy jsou součástí instalace. Ozvěte se, pomůžeme s nasazením.'),
-    ['class' => 'lead'],
-));
-$cta->addItem(new \Ease\TWB5\LinkButton('kontakt.php', _('Nezávazně poptat'), 'primary', ['class' => 'btn-lg']));
+$oPage->container->addItem(<<<HTML
+<section class="page-section page-section-lg">
+  <div class="page-closing">
+    <div>
+      <h2>{$t('Chcete MCPRack u sebe?')}</h2>
+      <p>{$t('Nasadíme katalog, bránu i synchronizaci klientů. Ozvěte se a projdeme to na vašich serverech.')}</p>
+    </div>
+    <div class="page-closing-actions">
+      <a class="btn btn-glow" href="kontakt.php">{$t('Nezávazně poptat')}</a>
+      <a class="btn btn-line" href="automatizace.php">{$t('Automatizace')}</a>
+    </div>
+  </div>
+</section>
+HTML);
 
 $oPage->addItem(new ui\PageBottom());
 

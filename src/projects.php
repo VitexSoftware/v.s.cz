@@ -35,6 +35,8 @@ $demoLinks = [
 ];
 
 $languages = [];
+$totalStars = 0;
+$totalForks = 0;
 
 foreach ($vsRepos as $meta) {
     $lang = $meta['language'] ?? '';
@@ -42,9 +44,15 @@ foreach ($vsRepos as $meta) {
     if ($lang) {
         $languages[$lang] = ($languages[$lang] ?? 0) + 1;
     }
+
+    $totalStars += (int) ($meta['stars'] ?? 0);
+    $totalForks += (int) ($meta['forks'] ?? 0);
 }
 
 arsort($languages);
+
+$projectCount = \count($vsRepos);
+$languageCount = \count($languages);
 
 $langColors = [
     'PHP' => 'primary',
@@ -63,7 +71,7 @@ $langColors = [
 $langBadge = static function (string $lang) use ($langColors): string {
     $color = $langColors[$lang] ?? 'secondary';
 
-    return '<span class="badge bg-'.$color.' me-1">'.htmlspecialchars($lang).'</span>';
+    return '<span class="badge bg-'.$color.'">'.htmlspecialchars($lang).'</span>';
 };
 
 $langIcons = [
@@ -80,17 +88,13 @@ $langIcons = [
     'Makefile' => 'fa-solid fa-gears',
 ];
 
-$langIcon = static function (string $lang) use ($langColors, $langIcons): string {
-    $color = $langColors[$lang] ?? 'secondary';
+$langIcon = static function (string $lang) use ($langIcons): string {
     $icon = $langIcons[$lang] ?? 'fa-solid fa-code';
 
-    return '<span class="project-icon bg-'.$color.' text-white rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;"><i class="'.$icon.'"></i></span>';
+    return '<span class="project-icon" aria-hidden="true"><i class="'.$icon.'"></i></span>';
 };
 
-// Curated per-project logos already used elsewhere on the site (e.g. the homepage
-// app carousel, or the deb package pages' AppStream icon cache in img/deb). Reuse
-// them here when a project has one, falling back to the generic language icon
-// above when it doesn't.
+// Logos already used elsewhere on the site (homepage carousel, AppStream cache).
 $logoExts = ['svg', 'png', 'jpg', 'gif'];
 $logoDirs = ['img', 'img/deb'];
 
@@ -108,128 +112,180 @@ $projectLogo = static function (string $name) use ($logoExts, $logoDirs): ?strin
     return null;
 };
 
-$oPage->container->addItem(new ui\PageHero(
-    _('Open Source Projects'),
-    _('Libraries, tools and applications for AbraFlexi, Pohoda and Debian – all of it on GitHub.'),
-));
+$short = static function (string $text, int $words = 8): string {
+    $text = trim(preg_replace('/\s+/', ' ', $text));
+    $parts = preg_split('/\s+/', $text) ?: [];
 
-$filterBar = new \Ease\Html\DivTag(null, ['class' => 'mb-3']);
-$filterBar->addItem('<input id="project-search" class="form-control mb-2" type="search" placeholder="'.htmlspecialchars(_('Search projects…')).'" oninput="filterProjects()">');
+    if (\count($parts) > $words) {
+        return htmlspecialchars(implode(' ', \array_slice($parts, 0, $words)).'…');
+    }
 
-$langBtns = new \Ease\Html\DivTag(null, ['class' => 'd-flex flex-wrap gap-1', 'id' => 'lang-filters']);
-$langBtns->addItem('<button class="btn btn-sm btn-dark active" data-lang="" onclick="setLang(this)">'._('All').' <span class="badge bg-secondary">'.\count($vsRepos).'</span></button>');
+    return htmlspecialchars($text);
+};
 
-foreach ($languages as $lang => $count) {
-    $color = $langColors[$lang] ?? 'secondary';
-    $langBtns->addItem(
-        '<button class="btn btn-sm btn-outline-'.$color.'" data-lang="'.htmlspecialchars($lang).'" onclick="setLang(this)">'
-        .htmlspecialchars($lang).' <span class="badge bg-'.$color.'">'.$count.'</span></button>',
-    );
-}
+$formatNumber = static fn (int $n): string => number_format($n, 0, ',', ' ');
 
-$filterBar->addItem($langBtns);
-$oPage->container->addItem(new \Ease\TWB5\Container($filterBar));
-
-$grid = new \Ease\Html\DivTag(null, ['class' => 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3', 'id' => 'project-grid']);
+$hideAfter = 18;
+$cards = '';
+$index = 0;
 
 foreach ($vsRepos as $repoPath => $meta) {
     $name = substr($repoPath, \strlen('VitexSoftware/'));
-    $description = $meta['description'] ?? '';
-    $language = $meta['language'] ?? '';
+    $description = (string) ($meta['description'] ?? '');
+    $language = (string) ($meta['language'] ?? '');
     $stars = (int) ($meta['stars'] ?? 0);
     $forks = (int) ($meta['forks'] ?? 0);
     $topics = $meta['topics'] ?? [];
-    $pushedAt = $meta['pushedAt'] ?? '';
+    $pushedAt = (string) ($meta['pushedAt'] ?? '');
     $ghUrl = 'https://github.com/'.$repoPath;
-
-    $topicSearch = strtolower($name.' '.$description.' '.$language.' '.implode(' ', $topics));
-
-    $card = new \Ease\Html\DivTag(null, [
-        'class' => 'col project-card',
-        'data-name' => strtolower($name),
-        'data-lang' => $language,
-        'data-search' => $topicSearch,
-    ]);
-
-    $inner = new \Ease\Html\DivTag(null, ['class' => 'card h-100 shadow-sm']);
-    $body = new \Ease\Html\DivTag(null, ['class' => 'card-body d-flex flex-column']);
-
-    $title = new \Ease\Html\H5Tag(
-        new \Ease\Html\ATag($ghUrl, htmlspecialchars($name), ['class' => 'text-decoration-none stretched-link']),
-        ['class' => 'card-title mb-0'],
-    );
+    $search = strtolower($name.' '.$description.' '.$language.' '.implode(' ', $topics));
     $logoPath = $projectLogo($name);
+    $hiddenClass = $index >= $hideAfter ? ' is-hidden' : '';
+    $iconMarkup = $logoPath !== null
+        ? '<img src="'.$logoPath.'" alt="" width="44" height="44" loading="lazy">'
+        : $langIcon($language);
 
-    $titleRow = new \Ease\Html\DivTag(null, ['class' => 'd-flex align-items-center gap-2 mb-1']);
-    $titleRow->addItem($logoPath !== null
-        ? new \Ease\Html\ImgTag($logoPath, $name, ['class' => 'flex-shrink-0', 'style' => 'width:36px;height:36px;object-fit:contain;'])
-        : $langIcon($language));
-    $titleRow->addItem($title);
-    $body->addItem($titleRow);
-
-    if ($description) {
-        $body->addItem(new \Ease\Html\PTag(htmlspecialchars($description), ['class' => 'card-text text-muted small flex-grow-1']));
-    } else {
-        $body->addItem(new \Ease\Html\DivTag(null, ['class' => 'flex-grow-1']));
-    }
-
-    $badges = new \Ease\Html\DivTag(null, ['class' => 'mt-2 d-flex flex-wrap gap-1']);
+    $metaRow = '<div class="project-meta">';
 
     if ($language) {
-        $badges->addItem($langBadge($language));
+        $metaRow .= $langBadge($language);
     }
 
-    foreach (\array_slice($topics, 0, 5) as $topic) {
-        $badges->addItem('<span class="badge bg-light text-dark border">'.htmlspecialchars($topic).'</span>');
+    $metaRow .= '<span title="'.htmlspecialchars(_('Stars')).'"><i class="fa-solid fa-star" aria-hidden="true"></i> '.$stars.'</span>'
+        .'<span title="'.htmlspecialchars(_('Forks')).'"><i class="fa-solid fa-code-fork" aria-hidden="true"></i> '.$forks.'</span>';
+
+    if ($pushedAt !== '') {
+        $metaRow .= '<span>'.$pushedAt.'</span>';
     }
 
-    $body->addItem($badges);
+    $metaRow .= '</div>';
 
-    $footer = new \Ease\Html\DivTag(null, ['class' => 'card-footer text-muted small d-flex justify-content-between align-items-center']);
-    $footer->addItem('<span>⭐ '.$stars.'&nbsp;&nbsp;🍴 '.$forks.'</span>');
-
-    if ($pushedAt) {
-        $footer->addItem('<span>'.htmlspecialchars($pushedAt).'</span>');
-    }
+    $demo = '';
 
     if (isset($demoLinks[$repoPath])) {
-        $body->addItem(new \Ease\Html\ATag(
-            $demoLinks[$repoPath],
-            '▶ '._('Live demo'),
-            ['class' => 'btn btn-sm btn-outline-success position-relative mt-2', 'style' => 'z-index:2;'],
-        ));
+        $demo = '<div><a class="btn btn-sm btn-line" href="'.$demoLinks[$repoPath].'">'._('Live demo').'</a></div>';
     }
 
-    $inner->addItem($body);
-    $inner->addItem($footer);
-    $card->addItem($inner);
-    $grid->addItem($card);
+    $cards .= <<<HTML
+<article class="project-card{$hiddenClass}" data-name="{$name}" data-lang="{$language}" data-search="{$search}">
+  <div class="project-head">{$iconMarkup}<h3><a href="{$ghUrl}" title="{$name}">{$name}</a></h3></div>
+  <p class="project-desc">{$short($description)}</p>
+  {$metaRow}
+  {$demo}
+</article>
+HTML;
+
+    ++$index;
 }
 
-$oPage->container->addItem(new \Ease\TWB5\Container($grid));
+$langButtons = '<button class="btn btn-sm btn-line active" type="button" data-lang="" onclick="setLang(this)">'._('All').' <span class="badge bg-secondary">'.$projectCount.'</span></button>';
+
+foreach ($languages as $lang => $count) {
+    $langButtons .= '<button class="btn btn-sm btn-line" type="button" data-lang="'.htmlspecialchars($lang).'" onclick="setLang(this)">'.htmlspecialchars($lang).' <span class="badge bg-secondary">'.$count.'</span></button>';
+}
+
+$topLanguageRows = '';
+
+foreach (\array_slice($languages, 0, 6, true) as $lang => $count) {
+    $topLanguageRows .= '<li><span>'.htmlspecialchars($lang).'</span><b>'.$count.'</b></li>';
+}
+
+$oPage->container->addItem(new ui\PageHero(
+    _('Open Source Projects'),
+    _('Libraries, tools and applications for AbraFlexi, Pohoda and Debian – all of it on GitHub.'),
+    new \Ease\Html\DivTag([
+        new \Ease\Html\ATag('https://github.com/VitexSoftware', 'GitHub', ['class' => 'btn btn-glow']),
+        new \Ease\Html\ATag('https://git.vitexsoftware.cz/VitexSoftware', 'Gitea', ['class' => 'btn btn-line']),
+    ]),
+    <<<HTML
+<div class="hero-panel">
+  <div class="hero-panel-head"><b>{$projectCount} repositories</b><span>GitHub · VitexSoftware</span></div>
+  <div class="hero-panel-row"><div class="ic"><i class="fa-solid fa-cube"></i></div><div><b>{$projectCount} {"projects"}</b><span>{"Libraries, tools and applications"}</span></div></div>
+  <div class="hero-panel-row"><div class="ic"><i class="fa-solid fa-code"></i></div><div><b>{$languageCount} {"languages"}</b><span>{"From PHP and Python to Shell"}</span></div></div>
+  <div class="hero-panel-row"><div class="ic"><i class="fa-solid fa-star"></i></div><div><b>{$formatNumber($totalStars)} {"stars"}</b><span>{"Across public repositories"}</span></div></div>
+  <div class="hero-panel-row"><div class="ic"><i class="fa-solid fa-code-fork"></i></div><div><b>{$formatNumber($totalForks)} {"forks"}</b><span>{"Forked by the community"}</span></div></div>
+</div>
+HTML,
+    _('Public repositories on GitHub'),
+));
+
+$t = static fn (string $text): string => _($text);
+
+$oPage->container->addItem(<<<HTML
+<section class="page-section page-section-lg" id="explore">
+  <div class="page-section-head">
+    <h2>{$t('Find a project')}</h2>
+    <p>{$t('Search by name or topic, or filter the list by programming language.')}</p>
+  </div>
+  <div class="explore-layout">
+    <div class="project-filters">
+      <input id="project-search" class="form-control" type="search" placeholder="{$t('Search projects…')}" aria-label="{$t('Search projects')}" oninput="filterProjects()">
+      <div class="lang-filter-row" id="lang-filters">{$langButtons}</div>
+    </div>
+    <div class="language-panel">
+      <h3>{$t('Top languages')}</h3>
+      <ul class="language-rows">{$topLanguageRows}</ul>
+    </div>
+  </div>
+</section>
+
+<section class="page-section" id="projects">
+  <div class="page-section-head">
+    <h2>{$t('All projects')}</h2>
+    <p><span id="project-count">{$projectCount}</span> {$t('repositories, open source on GitHub.')}</p>
+  </div>
+  <div class="project-grid" id="project-grid">{$cards}</div>
+  <div class="project-more">
+    <button class="btn btn-line" type="button" id="project-load-more" onclick="showMoreProjects()">{$t('Show more projects')}</button>
+  </div>
+</section>
+
+<section class="page-section page-section-lg">
+  <div class="page-closing">
+    <div>
+      <h2>{$t('Built in the open')}</h2>
+      <p>{$t('Every library and tool we use is public. Browse the source, open an issue or send a pull request.')}</p>
+    </div>
+    <div class="page-closing-actions">
+      <a class="btn btn-glow" href="kontakt.php">{$t('Start a conversation')}</a>
+      <a class="btn btn-line" href="debs.php">{$t('Debian packages')}</a>
+    </div>
+  </div>
+</section>
+HTML);
 
 $oPage->addJavaScript(<<<'JS'
 var activeLang = '';
+var shown = 18;
+var step = 18;
 window.filterProjects = function() {
-    var q = document.getElementById('project-search').value.toLowerCase();
-    document.querySelectorAll('.project-card').forEach(function(c) {
-        var matchSearch = !q || c.dataset.search.includes(q);
-        var matchLang   = !activeLang || c.dataset.lang === activeLang;
-        c.style.display = (matchSearch && matchLang) ? '' : 'none';
+    var q = (document.getElementById('project-search').value || '').trim().toLowerCase();
+    var filtering = q !== '' || activeLang !== '';
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.project-card'));
+    var visible = 0;
+    cards.forEach(function(card) {
+        var match = !filtering || ((!q || (card.dataset.search || '').indexOf(q) !== -1) && (!activeLang || card.dataset.lang === activeLang));
+        var show = filtering ? match : (cards.indexOf(card) < shown);
+        card.classList.toggle('is-hidden', !show);
+        if (show) visible++;
     });
+    var more = document.getElementById('project-load-more');
+    if (more) more.hidden = filtering || shown >= cards.length;
+    var count = document.getElementById('project-count');
+    if (count) count.textContent = filtering ? visible : Math.min(shown, cards.length);
 };
 window.setLang = function(btn) {
-    activeLang = btn.dataset.lang;
+    activeLang = btn.dataset.lang || '';
     document.querySelectorAll('#lang-filters button').forEach(function(b) {
-        b.classList.remove('active');
-        var baseClass = b.className.replace(/ active/, '');
-        if (b.className.includes('btn-outline-')) {
-            b.className = baseClass;
-        }
+        b.classList.toggle('active', b === btn);
     });
-    btn.classList.add('active');
     window.filterProjects();
 };
+window.showMoreProjects = function() {
+    shown += step;
+    window.filterProjects();
+};
+window.filterProjects();
 JS, null, false);
 
 $oPage->addItem(new ui\PageBottom());

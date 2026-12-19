@@ -26,19 +26,8 @@ if (empty($package)) {
 }
 
 $comp = AppStream::get($package);
-$iconUrl = AppStream::iconUrl($package);
+$iconUrl = AppStream::iconUrl($package) ?: 'img/deb-package.png';
 $vcsUrl = AppStream::vcsBrowserUrl($package);
-
-// Fall back to the locally stocked AppStream icon when no remote icon is cached
-if (!$iconUrl) {
-    foreach (['svg', 'png'] as $ext) {
-        if (file_exists('img/deb/'.$package.'.'.$ext)) {
-            $iconUrl = 'img/deb/'.$package.'.'.$ext;
-
-            break;
-        }
-    }
-}
 
 // Page title & OG tags
 $pageTitle = $comp ? (AppStream::localized($comp['Name'] ?? []) ?: $package) : $package;

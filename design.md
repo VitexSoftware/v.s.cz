@@ -1,7 +1,7 @@
 # vitexsoftware.com design system
 
 ## System
-Hallmark, genre modern-minimal, brand theme (deep plum paper, one solid pink accent), shared with AbraFlexi ClientZone. Dark is default, `data-theme="light"` switches.
+Hallmark, genre modern-minimal, brand theme (light blue paper, dark blue ink, one solid yellow accent), shared with AbraFlexi ClientZone. Light is default, `data-theme="dark"` switches.
 One composition idea: prices, projects, activity and the morning's automation run are ruled ledger rows, not card grids.
 
 ## Tokens

@@ -6,29 +6,30 @@
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(23% 0.078 290); --color-paper-2: oklch(27.5% 0.078 294); --color-paper-3: oklch(32% 0.082 298);
-  --color-ink: oklch(96% 0.012 350); --color-ink-2: oklch(87% 0.03 325); --color-muted: oklch(78% 0.045 312);
-  --color-rule: oklch(42% 0.065 300);
-  --color-accent: oklch(72% 0.175 2); --color-accent-ink: oklch(20% 0.06 330); --color-focus: oklch(85% 0.11 210);
-  --color-warn: oklch(79% 0.14 60); --color-error: oklch(72% 0.16 27); --color-success: oklch(78% 0.12 160);
-  --color-sheet: oklch(99% 0.003 300);
+  /* light blue paper, dark blue ink, one solid yellow accent */
+  --color-paper: oklch(94.5% 0.024 235); --color-paper-2: oklch(98% 0.012 235); --color-paper-3: oklch(89% 0.035 235);
+  --color-ink: oklch(24% 0.05 255); --color-ink-2: oklch(34% 0.045 255); --color-muted: oklch(45% 0.038 250);
+  --color-rule: oklch(79% 0.035 235);
+  --color-accent: oklch(86% 0.17 95); --color-accent-ink: oklch(22% 0.045 80); --color-focus: oklch(45% 0.14 250);
+  --color-warn: oklch(52% 0.13 60); --color-error: oklch(50% 0.19 27); --color-success: oklch(45% 0.11 155);
+  --color-sheet: oklch(99% 0.006 235);
   --series-1: var(--color-accent); --series-2: var(--color-focus); --series-3: var(--color-warn); --series-4: var(--color-success); --series-5: var(--color-muted);
   --font-hand: "Caveat", cursive;
   --font-display: "Sora", ui-sans-serif, system-ui, sans-serif; --font-body: "Sora", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
-  --radius-card: 8px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 12px 32px -20px color-mix(in oklab, var(--color-paper) 30%, black);
+  --radius-card: 8px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 12px 32px -22px color-mix(in oklab, var(--color-ink) 30%, transparent);
   --tracking-display: -0.02em; --display-weight: 600;
   --header-h: 72px; --control-h: 44px;
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --color-paper: oklch(97.5% 0.01 50); --color-paper-2: oklch(99% 0.005 50); --color-paper-3: oklch(94% 0.018 40);
-  --color-ink: oklch(25% 0.08 300); --color-ink-2: oklch(36% 0.07 305); --color-muted: oklch(47% 0.06 310);
-  --color-rule: oklch(86% 0.028 340);
-  --color-accent: oklch(52% 0.19 4); --color-accent-ink: oklch(98% 0.008 50); --color-focus: oklch(48% 0.12 235);
-  --color-warn: oklch(50% 0.12 60); --color-error: oklch(50% 0.19 27); --color-success: oklch(45% 0.11 155);
-  --shadow-card: 0 12px 32px -22px color-mix(in oklab, var(--color-ink) 45%, transparent);
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --color-paper: oklch(22% 0.045 252); --color-paper-2: oklch(26.5% 0.05 252); --color-paper-3: oklch(31.5% 0.055 252);
+  --color-ink: oklch(95% 0.015 235); --color-ink-2: oklch(86% 0.025 235); --color-muted: oklch(74% 0.035 240);
+  --color-rule: oklch(42% 0.045 245);
+  --color-accent: oklch(84% 0.17 95); --color-accent-ink: oklch(20% 0.045 80); --color-focus: oklch(80% 0.10 220);
+  --color-warn: oklch(79% 0.14 60); --color-error: oklch(72% 0.16 27); --color-success: oklch(78% 0.12 160);
+  --color-sheet: oklch(98% 0.008 235);
+  --shadow-card: 0 12px 32px -20px color-mix(in oklab, var(--color-paper) 30%, black);
+  color-scheme: dark;
 }

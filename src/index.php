@@ -75,7 +75,7 @@ $appMenu->addMenuItem(
 $appMenu->addMenuItem(
     _('mcprack'),
     'deb.php?package=mcprack',
-    'img/mcprack.svg',
+    'img/mcprack-app-icon.svg',
     _('MCP Self-Service Server Catalog & Config Generator'),
     new \Ease\TWB5\Badge(ui\MainPageMenu::composerVersion('/usr/lib/mcprack/composer.json', 'mcprack')),
 );

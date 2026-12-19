@@ -40,11 +40,11 @@ class HomePage
 
         return <<<HTML
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
+  <div class="wrap intro-layout">
+    <div class="intro-copy">
       <h1>{$t('Accounting automation and')} {$t('open source projects')}</h1>
       <p class="lead">{$t('We save time, simplify work and give modern technology a meaning. We are Vitex Software')}</p>
-      <div class="hero-ctas">
+      <div class="cta-row">
         <a class="btn btn-glow" href="#produkty">{$t('What we automate for you')}</a>
         <a class="btn btn-line" href="#onas">{$t('About us')}</a>
       </div>
@@ -69,22 +69,22 @@ HTML;
       <div class="reveal">
         <h2>{$t('Smart solutions for your business')}</h2>
       </div>
-      <div class="aside reveal" style="--d:1">{$t('Less manual work.')}<br>{$t('More time for what matters.')}</div>
+      <div class="aside reveal" style="--d:1">{$t('Less manual work.')}</div>
     </div>
 
     <div class="duo">
       <div class="big-card reveal">
         <div class="badge-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m2 0h2M8 14h2m2 0h2M8 17h2m2 0h2"/></svg></div>
         <h3>{$t('Accounting automation')}</h3>
-        <div class="sub">{$t('AbraFlexi and Pohoda via MultiFlexi')}</div>
-        <p>{$t('We connect your accounting with the bank, e-mail and other services. Statements, payment matching, reminders and reports run by themselves – we host and watch over it for you. 78 ready-made automations from 290 CZK a month.')}</p>
+        <div class="sub">{$t('AbraFlexi and Pohoda')}</div>
+        <p>{$t('Bank statements, invoices and reminders on autopilot.')}</p>
         <div class="foot">
-          <div class="hero-ctas">
+          <div class="cta-row">
             <a class="btn btn-glow btn-sm" href="#cenik">{$t('Pricing')}</a>
             <a class="btn btn-line btn-sm" href="automatizace.php">{$t('All automations')}</a>
           </div>
           <div class="mini-icons">
-            <span>{$t('Banks')}</span><span>AbraFlexi</span><span>Pohoda</span><span>{$t('E-mail')}</span>
+            <span>{$t('Banks')}</span><span>Pohoda</span><span>{$t('E-mail')}</span>
           </div>
         </div>
       </div>
@@ -92,20 +92,20 @@ HTML;
         <div class="badge-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
         <h3>{$t('Open source projects')}</h3>
         <div class="sub">{$t('We share what works')}</div>
-        <p>{$t('Everything the automations run on is open – on GitHub and as 500+ packages for Debian and Ubuntu.')}</p>
+        <p>{$t('Open on GitHub and as Debian packages.')}</p>
         <div class="foot">
           <a class="btn btn-line btn-sm" href="projects.php">{$t('Projects')}</a>
           <div class="mini-icons">
-            <span><i class="fa-brands fa-github"></i> GitHub</span><span><i class="fa-solid fa-box"></i> {$t('Packages')}</span>
+            <span>GitHub</span><span>{$t('Packages')}</span>
           </div>
         </div>
       </div>
     </div>
 
     <ol class="steps">
-      <li class="step"><h3>{$t('15 minutes on your data')}</h3><p>{$t('We show you what can be automated in your company. No obligation.')}</p></li>
-      <li class="step"><h3>{$t('We connect and configure')}</h3><p>{$t('Credentials are kept safely in one place by MultiFlexi.')}</p></li>
-      <li class="step"><h3>{$t('It runs and we watch over it')}</h3><p>{$t('Monitoring reports problems before you notice them.')}</p></li>
+      <li class="step"><h3>{$t('15 minutes on your data')}</h3><p>{$t('See what can be automated. No obligation.')}</p></li>
+      <li class="step"><h3>{$t('We connect and configure')}</h3><p>{$t('Credentials stay safe in MultiFlexi.')}</p></li>
+      <li class="step"><h3>{$t('It runs, we watch')}</h3><p>{$t('Monitoring spots problems early.')}</p></li>
     </ol>
   </div>
 </section>
@@ -118,9 +118,9 @@ HTML;
         $plans = '';
 
         foreach ([
-            ['', $t('Start'), $t('try one automation'), '290 '.$t('CZK'), $t('setup 2 900 CZK one-off'), [$t('1 automation of your choice'), $t('hosting included'), $t('tool updates'), $t('e-mail support')]],
-            ['hot', $t('Operation'), $t('a typical company on AbraFlexi / Pohoda'), '690 '.$t('CZK'), $t('setup 4 900 CZK one-off'), [$t('2–3 automations of your choice'), $t('hosting + monitoring'), $t('automatic updates'), $t('priority support')]],
-            ['', $t('Turnkey'), $t('complex operation and customisation'), $t('from').' 1 490 '.$t('CZK'), $t('setup from 9 900 CZK one-off'), [$t('unlimited automations'), $t('custom changes'), $t('priority SLA + phone'), $t('monthly report')]],
+            ['', $t('Start'), $t('one automation'), '290 '.$t('CZK'), $t('setup 2 900 CZK'), [$t('1 automation'), $t('Hosting included'), $t('Tool updates')]],
+            ['hot', $t('Operation'), $t('typical company on AbraFlexi'), '690 '.$t('CZK'), $t('setup 4 900 CZK'), [$t('2–3 automations'), $t('Hosting + monitoring'), $t('Priority support')]],
+            ['', $t('Turnkey'), $t('complex operation'), $t('from').' 1 490 '.$t('CZK'), $t('setup from 9 900 CZK'), [$t('Unlimited automations'), $t('Custom changes'), $t('Priority SLA')]],
         ] as $i => [$class, $name, $for, $amount, $setup, $features]) {
             $tag = $class === 'hot' ? '<span class="tag">'.$t('most popular').'</span>' : '';
             $button = $class === 'hot' ? 'btn-glow' : 'btn-line';
@@ -129,7 +129,7 @@ HTML;
                 .'<div class="amount">'.$amount.' <small>/ '.$t('month').'</small></div>'
                 .'<div class="setup">'.$setup.'</div>'
                 .'<ul><li>'.implode('</li><li>', $features).'</li></ul>'
-                .'<a class="btn '.$button.'" href="kontakt.php">'.$t('I am interested').'</a></div>';
+                .'<a class="btn '.$button.'" href="kontakt.php">'.$t('Enquire').'</a></div>';
         }
 
         return <<<HTML
@@ -137,10 +137,10 @@ HTML;
   <div class="wrap">
     <div class="head-row"><div class="reveal">
       <h2>{$t('One automation saves more than it costs')}</h2>
-      <p class="dim">{$t('Paying a year in advance = 2 months of operation free.')}</p>
+      <p class="dim">{$t('Paying a year ahead = 2 months free.')}</p>
     </div></div>
     <div class="pricing">{$plans}</div>
-    <p class="fine">{$t('Prices are final, we are not VAT payers.')}</p>
+    <p class="fine">{$t('Prices are final.')}</p>
   </div>
 </section>
 HTML;
@@ -153,9 +153,9 @@ HTML;
 
         foreach ([
             ['--series-1', 'https://multiflexi.eu/', 'img/multiflexi.svg', 'MultiFlexi', $t('Runs, schedules and watches integrations on top of AbraFlexi and Pohoda.')],
-            ['--series-3', 'mcprack.php', 'img/mcprack.svg', 'MCPRack', $t('Catalog of MCP servers and configuration generator for AI tools.')],
+            ['--series-3', 'mcprack.php', 'img/mcprack-app-icon.svg', 'MCPRack', $t('Catalog of MCP servers and configuration generator for AI tools.')],
             ['--series-5', 'clientzone.php', 'img/clientzone.svg', 'AbraFlexi ClientZone', $t('Customer self-service portal on top of AbraFlexi: price list, orders, invoices.')],
-            ['--series-4', 'https://github.com/VitexSoftware/jaspercompiler', 'img/jaspercompiler.svg', 'Jasper Compiler', $t('Jasper report compiler with AbraFlexi support.')],
+            ['--series-4', 'https://github.com/VitexSoftware/ease-core', 'img/ease-core.svg', 'Ease Core', $t('PHP framework behind our apps and libraries.')],
             ['--series-2', 'https://github.com/Spoje-NET/php-flexibee', 'img/php-flexibee.svg', 'PHP AbraFlexi', $t('Library for the AbraFlexi REST API.')],
         ] as $i => [$color, $url, $icon, $name, $text]) {
             $cards .= '<a class="proj reveal" href="'.$url.'"><div class="top"><img src="'.$icon.'" alt=""><b>'.$name.'</b></div><p>'.$text.'</p></a>';
@@ -363,7 +363,7 @@ HTML;
       </div>
       <div class="portrait-copy">
         <blockquote class="reveal" style="--d:2">{$t('A small workshop with a big heart for open source. We write, set up and watch over the automations ourselves.')}</blockquote>
-        <p class="reveal" style="--d:3">{$t('Vitex Software builds integrations for AbraFlexi and Pohoda and gives everything it writes back to the community – on GitHub and as packages for Debian and Ubuntu.')}</p>
+        <p class="reveal" style="--d:3">{$t('Vitex Software builds integrations for AbraFlexi and Pohoda and gives them back on GitHub and as Debian packages.')}</p>
         <div class="facts reveal" style="--d:4">
           <div><b>78</b><span>{$t('automations')}</span></div>
           <div><b>500+</b><span>{$t('packages')}</span></div>
@@ -373,7 +373,6 @@ HTML;
           <a class="btn btn-glow" href="kontakt.php">{$t('Book 15 minutes')}</a>
           <span class="hand signature">Vítězslav Dvořák</span>
         </div>
-        <p class="motto-line">{$t('A better world starts with good software')}</p>
       </div>
     </div>
   </div>
@@ -388,14 +387,21 @@ HTML;
         return <<<HTML
 <section id="kontakt">
   <div class="wrap">
-    <div class="cta reveal">
-      <img class="cta-avatar" src="img/vitex-avatar-240.webp" alt="Vítězslav Dvořák" width="96" height="96" loading="lazy">
-      <h2>{$t('15 minutes and we will show you')} {$t('on your own data.')}</h2>
-      <p>{$t('so, shall we try it?')} {$t('One automation usually saves more working hours in a month than it costs for a whole year.')}</p>
-      <div class="hero-ctas">
-        <a class="btn btn-glow" href="mailto:info@vitexsoftware.cz">info@vitexsoftware.cz</a>
-        <a class="btn btn-line" href="tel:+420739778202">+420 739 778 202</a>
+    <div class="cta-panel reveal">
+      <div class="cta">
+        <img class="cta-avatar" src="img/vitex-avatar-240.webp" alt="Vítězslav Dvořák" width="96" height="96" loading="lazy">
+        <h2>{$t('15 minutes on your own data')}</h2>
+        <p>{$t('One automation usually saves more hours in a month than it costs for a year.')}</p>
+        <div class="cta-row">
+          <a class="btn btn-glow" href="mailto:info@vitexsoftware.cz">info@vitexsoftware.cz</a>
+          <a class="btn btn-line" href="tel:+420739778202">+420 739 778 202</a>
+        </div>
       </div>
+      <ul class="cta-list">
+        <li><span>{$t('15 minutes on your data')}</span><b>15 min</b></li>
+        <li><span>{$t('We connect and configure')}</span><b>MultiFlexi</b></li>
+        <li><span>{$t('It runs and we watch over it')}</span><b>{$t('Monitoring')}</b></li>
+      </ul>
     </div>
   </div>
 </section>

@@ -47,30 +47,34 @@ class AppStream
     }
 
     /**
-     * Returns the full HTTPS URL for the 128×128 icon, or null if unavailable.
+     * Returns a locally cached icon path for the package, or null if none exists.
      */
-    public static function iconUrl(string $package): ?string
+    public static function localIconUrl(string $package): ?string
     {
-        $comp = self::get($package);
+        $package = preg_replace('/[^A-Za-z0-9_.+~-]/', '', $package);
 
-        if (!$comp) {
+        if ($package === '') {
             return null;
         }
 
-        $remote = $comp['Icon']['remote'] ?? [];
+        foreach (['svg', 'png', 'webp', 'jpg', 'jpeg'] as $ext) {
+            $relative = 'img/deb/'.$package.'.'.$ext;
 
-        foreach ($remote as $r) {
-            if (($r['width'] ?? 0) >= 128) {
-                return self::$mediaBaseUrl.'/'.$r['url'];
+            if (is_file(__DIR__.'/../'.$relative)) {
+                return $relative;
             }
         }
 
-        // Fall back to first remote icon
-        if (!empty($remote)) {
-            return self::$mediaBaseUrl.'/'.$remote[0]['url'];
-        }
-
         return null;
+    }
+
+    /**
+     * Returns a local icon path for the package, or null if unavailable.
+     * Remote AppStream URLs are never emitted: missing icons use a generic fallback.
+     */
+    public static function iconUrl(string $package): ?string
+    {
+        return self::localIconUrl($package);
     }
 
     public static function mediaBaseUrl(): string

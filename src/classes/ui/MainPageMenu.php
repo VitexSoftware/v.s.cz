@@ -86,7 +86,7 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
         [$iconWrap, $body] = self::makeCardShell($iconSrc, $title, $primaryUrl);
 
         $body->addItem(new \Ease\Html\H5Tag(
-            new \Ease\Html\ATag($primaryUrl, $title, ['class' => 'text-dark text-decoration-none']),
+            new \Ease\Html\ATag($primaryUrl, $title, ['class' => 'text-dark text-decoration-none', 'title' => \is_string($title) ? $title : '']),
             ['class' => 'mb-1'],
         ));
 
@@ -176,7 +176,7 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
         [$iconWrap, $body] = self::makeCardShell($image, $title, $url);
 
         $body->addItem(new \Ease\Html\H5Tag(
-            new \Ease\Html\ATag($url, $title, ['class' => 'text-dark text-decoration-none']),
+            new \Ease\Html\ATag($url, $title, ['class' => 'text-dark text-decoration-none', 'title' => \is_string($title) ? $title : '']),
             ['class' => 'mb-1'],
         ));
 
@@ -326,7 +326,7 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
     }
 
     /**
-     * Resolve the best icon URL: AppStream remote icon → fallback to $image path.
+     * Resolve the best local icon: cached AppStream icon → existing $image → generic fallback.
      */
     private static function resolveIcon(string $image, string $debPackage = ''): string
     {
@@ -338,7 +338,13 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
             }
         }
 
-        return $image;
+        if ($image !== '' && !str_contains($image, '://')
+            && !str_starts_with($image, '//')
+            && is_file(dirname(__DIR__, 2).'/'.$image)) {
+            return $image;
+        }
+
+        return 'img/deb-package.png';
     }
 
     /**
@@ -349,7 +355,8 @@ class MainPageMenu extends \Ease\TWB5\Widgets\MainPageMenu
     private static function makeCardShell(string $iconSrc, string $title, string $linkUrl): array
     {
         // A package without its own icon gets the generic one instead of a broken picture.
-        if (!str_contains($iconSrc, '://') && !is_file(\dirname(__DIR__, 2).'/'.$iconSrc)) {
+        if (str_contains($iconSrc, '://') || str_starts_with($iconSrc, '//')
+            || !is_file(\dirname(__DIR__, 2).'/'.$iconSrc)) {
             $iconSrc = 'img/deb-package.png';
         }
 

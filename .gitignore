@@ -10,3 +10,6 @@ vendor/
 debian/vitexsoftware-website.debhelper.log
 debian/.debhelper/
 debian/vitexsoftware-website.substvars
+
+# Hallmark audit output
+/.hallmark/
