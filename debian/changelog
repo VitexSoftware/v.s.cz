@@ -1,3 +1,11 @@
+vitexsoftware-website (0.202.34) trixie; urgency=medium
+
+  [ CyberVitexus ]
+  * Add tvision-widgets to the repository registry, so that its releases can
+    be imported as articles
+
+ -- vitex <info@vitexsoftware.cz>  Sat, 26 Dec 2026 02:05:00 +0100
+
 vitexsoftware-website (0.202.33) trixie; urgency=medium
 
   [ CyberVitexus ]

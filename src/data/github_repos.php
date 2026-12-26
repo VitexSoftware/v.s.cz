@@ -1607,4 +1607,12 @@ return [
         'forks' => 0,
         'pushedAt' => '2026-07-17',
     ],
+    'VitexSoftware/tvision-widgets' => [
+        'description' => 'Qt-like widgets for Turbo Vision terminal applications',
+        'topics' => ['tui', 'turbovision'],
+        'language' => 'C++',
+        'stars' => 0,
+        'forks' => 0,
+        'pushedAt' => '2026-12-26',
+    ],
 ];
